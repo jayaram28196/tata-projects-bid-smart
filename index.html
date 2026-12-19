@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D2F66">
+<meta name="description" content="Bid Smart: 4 Tenders, 4 Lessons. A 3-minute competitive intelligence game. Illustrative numbers only.">
+<title>Bid Smart: 4 Tenders, 4 Lessons</title>
+<style>
+:root{
+  --navy:#0D2F66; --navy-2:#0A2452; --ink:#10223F; --muted:#5A6A85;
+  --yellow:#F5B700; --red:#A51C30; --green:#2F855A; --line:#D7DEEA; --soft:#F3F6FB;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh; color:#fff; overflow-x:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:clamp(16px,2.2vw + 10px,19px); line-height:1.45;
+  background-color:var(--navy);
+  background-image:
+    linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px),
+    linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;
+  background-attachment:fixed;
+  -webkit-text-size-adjust:100%;
+}
+#app{max-width:580px;margin:0 auto;padding:12px 14px 20px;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* top bar */
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px;position:sticky;top:0;z-index:5;
+  padding:8px 10px;background:rgba(10,36,82,.92);border:1px solid rgba(255,255,255,.18);border-radius:12px;backdrop-filter:blur(4px)}
+#topbar[hidden]{display:none}
+.brand{font-weight:800;letter-spacing:.04em;font-size:.82em}
+.brand span{color:var(--yellow)}
+.mode{font-size:.7em;background:var(--yellow);color:var(--ink);border-radius:999px;padding:2px 8px;margin-left:6px;font-weight:700;vertical-align:middle}
+.total{font-weight:800;background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.88em;white-space:nowrap}
+.total b.pos{color:var(--green)} .total b.neg{color:var(--red)}
+.total.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.15)}}
+
+/* cards */
+.card{background:#fff;color:var(--ink);border-radius:16px;padding:18px 16px;margin:0 0 14px;box-shadow:0 8px 24px rgba(0,0,0,.28);position:relative}
+.card h2{margin:0;font-size:1.35em;line-height:1.2}
+.card h3{margin:2px 0 12px;font-size:1.05em}
+.enter{animation:enter .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.flip{animation:flip .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 50%;backface-visibility:hidden}
+@keyframes flip{from{opacity:0;transform:perspective(800px) rotateY(-90deg)}to{opacity:1;transform:perspective(800px) rotateY(0)}}
+.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+
+/* start */
+.hero{text-align:center;padding:24px 18px 20px}
+.hero .logo{font-size:2.6em;line-height:1}
+.hero h1{margin:8px 0 4px;font-size:clamp(1.6em,6vw,2.1em);line-height:1.1}
+.hero .sub{color:var(--muted);font-weight:700;margin:0 0 14px}
+.hero p.lead{margin:0 0 10px;text-align:left}
+.rivals{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 16px;padding:0;list-style:none}
+.rivals li{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82em;font-weight:600}
+.small{font-size:.85em;color:var(--muted)}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:12px 16px;margin:0 0 10px;
+  border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:1em;text-align:left;
+  transition:transform .12s,background .2s,box-shadow .2s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.btn em{font-style:normal;font-size:.85em;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;color:var(--ink)}
+.btn.primary{justify-content:center;text-align:center;background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-size:1.1em;box-shadow:0 4px 0 #B88900}
+.btn.primary:active{box-shadow:0 1px 0 #B88900;transform:translateY(3px)}
+.btn.ghost{justify-content:center;background:transparent;border-color:#fff;color:#fff}
+.btn.free{justify-content:center;border-style:dashed;background:var(--soft)}
+.btn.chosen{background:var(--navy);color:#fff;box-shadow:0 0 0 3px var(--yellow)}
+.btn.chosen em{background:rgba(255,255,255,.15);color:#fff;border-color:transparent}
+.btn:disabled{cursor:default}
+.btn.dim{opacity:.38}
+
+/* tender */
+.thead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ticon{font-size:1.9em;width:54px;height:54px;border-radius:12px;background:var(--soft);border:2px solid var(--yellow);display:grid;place-items:center;flex:none}
+.kicker{font-size:.75em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.est{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.est span{font-size:.85em;opacity:.85}
+.est strong{font-size:1.35em;color:var(--yellow)}
+.note{margin:0}
+.rule{font-size:.82em;color:var(--muted);margin:8px 0 0}
+
+.reveal{border-radius:12px;padding:12px 14px;margin:4px 0 6px;background:#FFF7DB;border:2px solid var(--yellow);font-weight:600}
+.reveal.bad{background:#FBEAEC;border-color:var(--red);color:var(--red)}
+.reveal.good{background:#E8F4EC;border-color:var(--green)}
+.reveal .big{display:block;font-size:1.15em;margin-top:4px;color:var(--ink)}
+
+.tip{position:relative;background:#FFF7DB;border:2px dashed var(--yellow);border-radius:12px;padding:12px 14px 12px;margin:0 0 12px}
+.tip-from{font-size:.78em;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tip p{margin:4px 0 0;font-weight:700;font-size:1.05em;padding-right:6px}
+.stamp{display:inline-block;transform:rotate(-6deg);border:2px solid var(--red);color:var(--red);font-weight:900;font-size:.72em;letter-spacing:.1em;padding:1px 6px;border-radius:4px;float:right;margin:-4px -4px 4px 8px;background:#fff}
+
+/* results */
+.headline{font-size:1.2em;font-weight:800;margin:0 0 10px}
+.chart{margin:6px 0 4px}
+.row{margin:0 0 9px}
+.row-top{display:flex;justify-content:space-between;gap:8px;font-size:.86em;font-weight:600}
+.row-top b{white-space:nowrap}
+.track{position:relative;height:20px;background:var(--soft);border-radius:6px;margin-top:3px;overflow:visible}
+.bar{height:100%;width:0;border-radius:6px;background:#9AA9C2;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.row.us .bar{background:var(--yellow)}
+.row.us .row-top{color:var(--ink)}
+.row.win .row-top span::after{content:" 🏆"}
+.row.nobid .track{background:repeating-linear-gradient(45deg,var(--soft) 0 6px,#E6EBF3 6px 12px)}
+.costline{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--red);opacity:0;transition:opacity .4s}
+.legend{font-size:.78em;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
+.legend i{display:inline-block;width:0;height:14px;border-left:2px dashed var(--red)}
+.facts{margin:10px 0 0;padding:0;list-style:none}
+.facts li{padding:6px 0;border-top:1px solid var(--line);font-size:.95em}
+.profit{text-align:center;margin:12px 0 2px}
+.profit .lbl{font-size:.8em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.profit .val{font-size:clamp(2.2em,11vw,3em);font-weight:900;line-height:1.1}
+.pos{color:var(--green)} .neg{color:var(--red)} .zero{color:var(--muted)}
+
+.lesson{border-top:6px solid var(--yellow)}
+.lesson .ltag{font-size:.75em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lesson h3{font-size:1.2em;margin:2px 0 6px}
+.lesson p{margin:0 0 14px}
+.lesson .licon{font-size:1.8em;float:right;margin-left:8px}
+
+/* final */
+.score{text-align:center}
+.score .val{font-size:clamp(2.4em,12vw,3.2em);font-weight:900;line-height:1.1}
+.stars{font-size:2.6em;letter-spacing:.08em;margin:6px 0 2px}
+.stars span{display:inline-block;color:#D3DAE6;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.stars span.on{color:var(--yellow);text-shadow:0 2px 0 #B88900}
+.lgrid{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}
+.lcard{display:flex;gap:12px;align-items:center;background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;border-left:6px solid var(--yellow);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.lcard .i{font-size:1.6em;flex:none;width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.lcard .t{font-weight:700;line-height:1.25}
+.lcard .r{margin-left:auto;font-weight:800;font-size:.85em;white-space:nowrap}
+.closing{text-align:center;font-weight:700;margin:4px 6px 16px;font-size:1.02em}
+.closing b{color:var(--yellow)}
+
+/* footer */
+footer{margin-top:18px;text-align:center;font-size:.72em;opacity:.82;line-height:1.5}
+#checkLink{color:#fff;opacity:.28;font-size:.95em;text-decoration:none;display:inline-block;padding:8px}
+
+/* check */
+table.chk{width:100%;border-collapse:collapse;font-size:.74em;table-layout:fixed;word-break:break-word}
+table.chk th:nth-child(1){width:18%}table.chk th:nth-child(2){width:34%}table.chk th:nth-child(5){width:8%}
+table.chk th,table.chk td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+table.chk td.ok{color:var(--green);font-weight:800}
+table.chk td.bad{color:var(--red);font-weight:800}
+.verdict{font-weight:800;font-size:1.1em;margin:0 0 8px}
+
+@media (min-width:900px){ #app{max-width:640px} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar" hidden>
+    <div class="brand">BID <span>SMART</span><span id="modeTag"></span></div>
+    <div class="total" id="total">Total: <b>₹0 cr</b></div>
+  </header>
+  <main id="screen" aria-live="polite"></main>
+  <footer>
+    MS9354 Competitive Intelligence &amp; Strategies · Group 7 · Illustrative numbers, no confidential data.<br>
+    <a href="#check" id="checkLink">check maths</a>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const screen = $('#screen');
+const r1 = x => Math.round(x * 10) / 10;
+const num = x => r1(x).toLocaleString('en-IN', { maximumFractionDigits: 1 });
+const cr = x => '₹' + num(x) + ' cr';
+const money = x => { x = r1(x); return x > 0 ? '+₹' + num(x) + ' cr' : x < 0 ? '−₹' + num(-x) + ' cr' : '₹0 cr'; };
+const tone = x => { x = r1(x); return x > 0 ? 'pos' : x < 0 ? 'neg' : 'zero'; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+const G = 'Giant Infra Co', H = 'Hungry Builders', C = 'Clean-Room Specialists', L = 'Local Firm A';
+const US = 'Tata Projects (you)';
+
+/* ---------- the four tenders ----------
+   n = every number in the round (all illustrative). Keys starting with "i" are
+   information costs (1 decimal). Keys starting with "r" are rival prices.     */
+const ROUND_DEFS = [
+  {
+    key: 'metro', icon: '🚇', title: 'Metro Station',
+    n: { est: 500, guess: 480, cost: 515, a: 470, b: 505, c: 525, rH: 512, rG: 520, rC: 535 },
+    intro: n => `Our engineers think it will cost about <b>${cr(n.guess)}</b>, but they're not sure.`,
+    rivals: n => [{ name: H, price: n.rH }, { name: G, price: n.rG }, { name: C, price: n.rC }],
+    steps: n => [{
+      key: 'price', prompt: 'Pick your price',
+      options: () => [
+        { id: 'a', label: cr(n.a), price: n.a },
+        { id: 'b', label: cr(n.b), price: n.b },
+        { id: 'c', label: cr(n.c), price: n.c },
+        { id: 'skip', label: 'Skip this tender', price: null }
+      ]
+    }],
+    lesson: { icon: '⚠️', title: "Winner's curse",
+      text: "The firm that wins with the lowest price is often the one that guessed the cost too low. Add a safety buffer, or let the job go." },
+    short: "The lowest price isn't always a good win (winner's curse)."
+  },
+  {
+    key: 'solar', icon: '☀️', title: 'Solar Park',
+    n: { est: 800, cost: 720, a: 780, b: 750, c: 735, rH: 745, rG: 758, rC: 772, rL: 790 },
+    intro: n => `Our cost is <b>${cr(n.cost)}</b> (we're confident).`,
+    rivals: n => [{ name: H, price: n.rH }, { name: G, price: n.rG }, { name: C, price: n.rC }, { name: L, price: n.rL }],
+    steps: n => [{
+      key: 'price', prompt: 'Pick your price',
+      free: { label: '🔍 Check the tender portal (free)', reveal: '👥 <b>5 companies</b> bought the tender document.' },
+      options: () => [
+        { id: 'a', label: 'If 3 bidders: ' + cr(n.a), price: n.a },
+        { id: 'b', label: 'If 4 bidders: ' + cr(n.b), price: n.b },
+        { id: 'c', label: 'If 5 bidders: ' + cr(n.c), price: n.c }
+      ]
+    }],
+    lesson: { icon: '👥', title: 'More rivals, smaller margin',
+      text: "With few bidders you can keep a healthy margin; with many you must cut it. Knowing who is bidding is often the most valuable information." },
+    short: 'Count your rivals before you price.'
+  },
+  {
+    key: 'dc', icon: '🖥️', title: 'Data Centre',
+    n: { est: 1000, lo: 850, hi: 1050, cost: 930, iSite: 0.5, iMarket: 1.5, eSite: 930, eMarket: 950,
+         sSite: 960, sMarket: 1000, sNone: 1010, agg: 920, rC: 975, rG: 995, rH: 1015 },
+    intro: n => `Our cost guess is between <b>${cr(n.lo).replace(' cr', '')}</b> and <b>${cr(n.hi)}</b>: too wide to price well.`,
+    rivals: n => [{ name: C, price: n.rC }, { name: G, price: n.rG }, { name: H, price: n.rH }],
+    steps: n => [
+      {
+        key: 'info', prompt: 'Buy information first? Choose one.',
+        options: () => [
+          { id: 'site', label: 'Site visit report', tag: cr(n.iSite), cost: n.iSite, suggested: n.sSite,
+            reveal: `📋 Cost is about ${cr(n.eSite)} (±3%).` },
+          { id: 'market', label: 'Big market report', tag: cr(n.iMarket), cost: n.iMarket, suggested: n.sMarket,
+            reveal: `📚 Cost is about ${cr(n.eMarket)} (±8%). Wide range, so a big buffer.` },
+          { id: 'none', label: 'Buy nothing', tag: 'free', cost: 0, suggested: n.sNone,
+            reveal: `🤷 No new facts. Your guess is still ${cr(n.lo).replace(' cr', '')}–${cr(n.hi)}.` }
+        ]
+      },
+      {
+        key: 'price', prompt: 'Pick your price',
+        options: ch => [
+          { id: 'sugg', label: 'Use suggested price: ' + cr(ch.info.suggested), price: ch.info.suggested },
+          { id: 'agg', label: 'Go aggressive: ' + cr(n.agg), price: n.agg }
+        ]
+      }
+    ],
+    revealExtra: (o) => `<span class="big">Suggested price: ${cr(o.suggested)}</span>`,
+    lesson: { icon: '🔎', title: 'Buy information only if it changes your decision',
+      text: "Cheap, precise data (our own site team, our own past bids) pays. The expensive report barely helped." },
+    short: 'Buy information only if it could change your decision.'
+  },
+  {
+    key: 'chip', icon: '🔬', title: 'Chip-Plant Cleanroom',
+    n: { est: 1200, cost: 1060, iVerify: 0.2, out: 1180, in: 1120, rG: 1130, rC: 1150, rH: 1175 },
+    intro: n => `Our true cost is <b>${cr(n.cost)}</b> (we know it well).`,
+    rivals: n => [{ name: G, price: n.rG }, { name: C, price: n.rC }, { name: H, price: n.rH }],
+    steps: n => [
+      {
+        key: 'tip', prompt: 'What do you do with the tip?',
+        tip: `TIP: ${G} is too busy and won't bid.`,
+        options: () => [
+          { id: 'verify', label: 'Verify the tip', tag: cr(n.iVerify), cost: n.iVerify, bad: true,
+            reveal: `❌ FALSE! ${G} IS bidding.` },
+          { id: 'trust', label: 'Trust it', tag: 'free', cost: 0, reveal: null }
+        ]
+      },
+      {
+        key: 'price', prompt: 'Pick your price',
+        options: () => [
+          { id: 'out', label: 'Rival is out: ' + cr(n.out), price: n.out },
+          { id: 'in', label: 'Rival is in: ' + cr(n.in), price: n.in }
+        ]
+      }
+    ],
+    lesson: { icon: '✅', title: 'Signal → Check → Evidence',
+      text: "Tips can be wrong, or planted. A small check avoids a big mistake." },
+    short: 'Check a tip before you act on it.'
+  }
+];
+
+/* ---------- build rounds (fixed or random ±5%) ---------- */
+function jitter(n) {
+  const out = {};
+  for (const k in n) {
+    const v = n[k] * (1 + (Math.random() * 0.1 - 0.05));
+    out[k] = k[0] === 'i' ? Math.max(0.1, r1(v)) : Math.round(v);
+  }
+  // avoid exact ties between our prices and rival prices
+  const rivalVals = Object.keys(out).filter(k => k[0] === 'r').map(k => out[k]);
+  for (const k in out) if (k[0] !== 'r' && rivalVals.includes(out[k])) out[k] += 1;
+  return out;
+}
+function buildRound(def, random) {
+  const n = random ? jitter(def.n) : Object.assign({}, def.n);
+  return Object.assign({}, def, { n, est: n.est, cost: n.cost, intro: def.intro(n), rivals: def.rivals(n), steps: def.steps(n) });
+}
+function buildRounds(random) { return ROUND_DEFS.map(d => buildRound(d, random)); }
+
+/* ---------- the rules (one engine for play and for the maths check) ----------
+   Lowest price wins. Winner's profit = price − true cost. Info costs are paid either way. */
+function outcome(R, choices) {
+  const price = choices.price.price;
+  let infoCost = 0;
+  for (const s of R.steps) infoCost += choices[s.key].cost || 0;
+  infoCost = r1(infoCost);
+  const low = R.rivals.reduce((a, b) => (b.price < a.price ? b : a));
+  const win = price != null && price < low.price;
+  const profit = r1(win ? price - R.cost - infoCost : -infoCost);
+  return { price, infoCost, win, profit, low,
+    winner: win ? US : low.name, winPrice: win ? price : low.price, winnerProfit: r1((win ? price : low.price) - R.cost) };
+}
+function allPaths(R) {
+  const out = [];
+  (function rec(i, ch) {
+    if (i === R.steps.length) { out.push(ch); return; }
+    const st = R.steps[i];
+    for (const o of st.options(ch)) rec(i + 1, Object.assign({}, ch, { [st.key]: o }));
+  })(0, {});
+  return out;
+}
+const pathId = (R, ch) => R.steps.map(s => ch[s.key].id).join('>');
+// Best possible: per tender, the best path. With checks=true, the tip must be verified (playing it smart).
+function bestTotal(rounds, checks) {
+  let t = 0;
+  for (const R of rounds) {
+    let best = -Infinity;
+    for (const ch of allPaths(R)) {
+      if (checks && ch.tip && ch.tip.id !== 'verify') continue;
+      best = Math.max(best, outcome(R, ch).profit);
+    }
+    t += best;
+  }
+  return r1(t);
+}
+
+/* ---------- game state ---------- */
+const S = { random: false, rounds: [], i: 0, total: 0, history: [], choices: {} };
+
+function setTotal(bump) {
+  const el = $('#total');
+  el.innerHTML = 'Total: <b class="' + tone(S.total) + '">' + money(S.total) + '</b>';
+  if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+function toTop() { window.scrollTo(0, 0); }
+
+/* ---------- start ---------- */
+function startScreen() {
+  $('#topbar').hidden = true;
+  screen.innerHTML = `
+  <section class="card hero enter">
+    <div class="logo">🏗️</div>
+    <h1>Bid Smart</h1>
+    <p class="sub">4 Tenders, 4 Lessons</p>
+    <p class="lead">You are <b>Tata Projects' bid manager</b>. Play 4 tenders against rival companies.</p>
+    <p class="lead">The <b>lowest price wins</b> each tender, but the job then costs what it really costs. Make the most profit.</p>
+    <ul class="rivals" aria-label="Rivals"><li>🏢 ${G}</li><li>🐺 ${H}</li><li>🧪 ${C}</li></ul>
+    <button class="btn primary" id="go">Start</button>
+    <p class="small">About 3 minutes · all numbers are made up</p>
+  </section>`;
+  $('#go').onclick = () => newGame(false);
+}
+
+function newGame(random) {
+  S.random = random; S.rounds = buildRounds(random); S.i = 0; S.total = 0; S.history = [];
+  $('#topbar').hidden = false;
+  $('#modeTag').innerHTML = random ? '<span class="mode">RANDOM</span>' : '';
+  setTotal(false);
+  playRound();
+}
+
+/* ---------- a tender ---------- */
+function playRound() {
+  const R = S.rounds[S.i];
+  S.choices = {};
+  toTop();
+  screen.innerHTML = `
+  <section class="card enter">
+    <div class="thead"><div class="ticon" aria-hidden="true">${R.icon}</div>
+      <div><div class="kicker">Tender ${S.i + 1} of 4</div><h2>${R.title}</h2></div></div>
+    <div class="est"><span>Client estimate</span><strong>${cr(R.est)}</strong></div>
+    <p class="note">${R.intro}</p>
+    <p class="rule">Lowest price wins. Your profit = your price − the real cost.</p>
+  </section>
+  <div id="steps"></div>`;
+  showStep(0);
+}
+
+function showStep(si) {
+  const R = S.rounds[S.i], st = R.steps[si];
+  const opts = st.options(S.choices);
+  const box = document.createElement('section');
+  box.className = 'card enter';
+  let h = '';
+  if (st.tip) h += `<div class="tip pop"><span class="stamp">UNVERIFIED</span><div class="tip-from">📩 New message</div><p>${st.tip}</p></div>`;
+  h += `<h3>${st.prompt}</h3>`;
+  if (st.free) h += `<button class="btn free" data-free>${st.free.label}</button><div class="free-out"></div>`;
+  h += opts.map((o, k) => `<button class="btn opt" data-k="${k}"><span>${o.label}</span>${o.tag ? `<em>${o.tag}</em>` : ''}</button>`).join('');
+  h += `<div class="out"></div>`;
+  box.innerHTML = h;
+  $('#steps').appendChild(box);
+  if (si > 0) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+
+  const freeBtn = box.querySelector('[data-free]');
+  if (freeBtn) freeBtn.onclick = () => {
+    freeBtn.disabled = true; freeBtn.classList.add('dim');
+    box.querySelector('.free-out').innerHTML = `<div class="reveal flip">${st.free.reveal}</div>`;
+  };
+
+  box.querySelectorAll('.opt').forEach(btn => btn.onclick = async () => {
+    const o = opts[+btn.dataset.k];
+    S.choices[st.key] = o;
+    box.querySelectorAll('.btn').forEach(b => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
+    btn.classList.add('chosen');
+    if (o.reveal) {
+      const extra = R.revealExtra ? R.revealExtra(o) : '';
+      box.querySelector('.out').innerHTML = `<div class="reveal flip ${o.bad ? 'bad' : ''}">${o.reveal}${extra}</div>`;
+      await wait(900);
+    } else await wait(250);
+    if (si + 1 < R.steps.length) showStep(si + 1);
+    else showResult();
+  });
+}
+
+/* ---------- result ---------- */
+function showResult() {
+  const R = S.rounds[S.i], res = outcome(R, S.choices);
+  S.total = r1(S.total + res.profit);
+  S.history.push({ key: R.key, profit: res.profit, win: res.win });
+  toTop();
+
+  const bids = R.rivals.map(r => ({ name: r.name, price: r.price }));
+  bids.push({ name: US, price: res.price, us: true });
+  const priced = bids.filter(b => b.price != null);
+  const vals = priced.map(b => b.price).concat([R.cost]);
+  const lo = Math.min(...vals) * 0.96, hi = Math.max(...vals) * 1.01;
+  const pct = v => 12 + 88 * (v - lo) / (hi - lo);
+  bids.sort((a, b) => (a.price == null) - (b.price == null) || a.price - b.price);
+
+  const rows = bids.map(b => {
+    const cls = ['row', b.us ? 'us' : '', b.price == null ? 'nobid' : '', b.name === res.winner ? 'win' : ''].join(' ');
+    return `<div class="${cls}"><div class="row-top"><span>${b.name}</span><b>${b.price == null ? 'no bid' : cr(b.price)}</b></div>
+      <div class="track"><div class="bar" data-w="${b.price == null ? 0 : pct(b.price)}"></div><div class="costline" style="left:${pct(R.cost)}%"></div></div></div>`;
+  }).join('');
+
+  let headline, facts = [];
+  if (res.win) {
+    headline = '🎉 You won the tender!';
+    facts.push(`You won at <b>${cr(res.price)}</b>. The job really cost <b>${cr(R.cost)}</b>.`);
+  } else if (res.price == null) {
+    headline = 'You let this one go.';
+    facts.push(`<b>${res.winner}</b> won at <b>${cr(res.winPrice)}</b>. The job really cost <b>${cr(R.cost)}</b>, so they ${res.winnerProfit < 0 ? 'lost <b class="neg">' + cr(-res.winnerProfit) + '</b>' : 'made <b>' + cr(res.winnerProfit) + '</b>'}.`);
+  } else {
+    headline = 'You did not win this one.';
+    facts.push(`<b>${res.winner}</b> bid lower and won at <b>${cr(res.winPrice)}</b>. The job really cost <b>${cr(R.cost)}</b>, so they ${res.winnerProfit < 0 ? 'lost <b class="neg">' + cr(-res.winnerProfit) + '</b>' : 'made <b>' + cr(res.winnerProfit) + '</b>'}.`);
+  }
+  if (res.infoCost > 0) facts.push(`You spent <b>${cr(res.infoCost)}</b> on information.`);
+
+  const last = S.i === S.rounds.length - 1;
+  screen.innerHTML = `
+  <section class="card enter">
+    <div class="kicker">Tender ${S.i + 1} of 4 · ${R.title} · results</div>
+    <p class="headline">${headline}</p>
+    <div class="chart">${rows}</div>
+    <div class="legend"><i></i> red dashed line = true cost ${cr(R.cost)} · yellow = you</div>
+    <ul class="facts">${facts.map(f => '<li>' + f + '</li>').join('')}</ul>
+    <div class="profit"><div class="lbl">Your profit this tender</div><div class="val ${tone(res.profit)}" id="pval">₹0 cr</div></div>
+  </section>
+  <div id="lessonSlot"></div>`;
+
+  // grow bars, then show cost line, count profit, flip lesson card
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    screen.querySelectorAll('.bar').forEach((b, k) => { b.style.transitionDelay = (k * 120) + 'ms'; b.style.width = b.dataset.w + '%'; });
+  }));
+  setTimeout(() => screen.querySelectorAll('.costline').forEach(c => c.style.opacity = 1), 700);
+  setTimeout(() => {
+    countTo($('#pval'), res.profit, 650);
+    setTotal(true);
+  }, 900);
+  setTimeout(() => {
+    $('#lessonSlot').innerHTML = `
+    <section class="card lesson flip">
+      <span class="licon" aria-hidden="true">${R.lesson.icon}</span>
+      <div class="ltag">Lesson ${S.i + 1}</div>
+      <h3>${R.lesson.title.toUpperCase()}</h3>
+      <p>${R.lesson.text}</p>
+      <button class="btn primary" id="next">${last ? 'See your score' : 'Next tender'}</button>
+    </section>`;
+    $('#next').onclick = () => { if (last) finalScreen(); else { S.i++; playRound(); } };
+  }, 1700);
+}
+
+function countTo(el, target, ms) {
+  const t0 = performance.now();
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = money(target * e);
+    if (p < 1) requestAnimationFrame(step); else el.textContent = money(target);
+  })(t0);
+}
+
+/* ---------- final ---------- */
+function starsFor(total, best) { return total >= 0.9 * best ? 3 : total >= 0.4 * best ? 2 : 1; }
+
+function finalScreen() {
+  toTop();
+  const best = bestTotal(S.rounds, true);
+  const stars = starsFor(S.total, best);
+  const msg = stars === 3 ? 'Excellent bidding!' : stars === 2 ? 'Good, with room to improve.' : 'Tough round. Try again!';
+  const lessons = S.rounds.map((R, k) => {
+    const h = S.history[k];
+    return `<div class="lcard enter" style="animation-delay:${200 + k * 120}ms"><div class="i">${R.lesson.icon}</div>
+      <div class="t">${k + 1}. ${R.short}</div><div class="r ${tone(h.profit)}">${money(h.profit)}</div></div>`;
+  }).join('');
+  screen.innerHTML = `
+  <section class="card score enter">
+    <div class="kicker">Final score${S.random ? ' · random mode' : ''}</div>
+    <div class="lbl" style="margin-top:6px">Your total profit</div>
+    <div class="val ${tone(S.total)}">${money(S.total).replace('+', '')}</div>
+    <div class="small">Best possible (with every check done): <b>${cr(best)}</b></div>
+    <div class="stars" aria-label="${stars} of 3 stars">${[0, 1, 2].map(k => `<span class="${k < stars ? 'on' : ''}" style="animation-delay:${300 + k * 180}ms">★</span>`).join('')}</div>
+    <div style="font-weight:700">${msg}</div>
+  </section>
+  <div class="lgrid">${lessons}</div>
+  <p class="closing">This is how <b>Tata Projects</b> can build competitive intelligence into every bid.</p>
+  <button class="btn primary" id="again">Play again</button>
+  <button class="btn ghost" id="rand">🎲 Random mode</button>`;
+  $('#again').onclick = () => newGame(false);
+  $('#rand').onclick = () => newGame(true);
+}
+
+/* ---------- hidden maths check: plays every path of every round ---------- */
+const EXPECT = {
+  metro: { 'a': [true, -45], 'b': [true, -10], 'c': [false, 0], 'skip': [false, 0] },
+  solar: { 'a': [false, 0], 'b': [false, 0], 'c': [true, 15] },
+  dc: { 'site>sugg': [true, 29.5], 'market>sugg': [false, -1.5], 'none>sugg': [false, 0],
+        'site>agg': [true, -10.5], 'market>agg': [true, -11.5], 'none>agg': [true, -10] },
+  chip: { 'verify>out': [false, -0.2], 'trust>out': [false, 0], 'verify>in': [true, 59.8], 'trust>in': [true, 60] }
+};
+function runCheck() {
+  const rounds = buildRounds(false);
+  const rows = []; let pass = 0, fail = 0;
+  const add = (round, path, expected, got, ok) => { rows.push({ round, path, expected, got, ok }); ok ? pass++ : fail++; };
+  for (const R of rounds) {
+    const seen = new Set();
+    for (const ch of allPaths(R)) {
+      const id = pathId(R, ch), res = outcome(R, ch), e = EXPECT[R.key][id];
+      seen.add(id);
+      const desc = R.steps.map(s => ch[s.key].label).join(' → ');
+      if (!e) { add(R.title, desc, '(not in spec)', money(res.profit), false); continue; }
+      add(R.title, desc, (e[0] ? 'win, ' : 'no win, ') + money(e[1]), (res.win ? 'win, ' : 'no win, ') + money(res.profit),
+        res.win === e[0] && r1(res.profit) === r1(e[1]));
+      if (R.key === 'metro' && !res.win) {
+        add(R.title, desc + ' (who won?)', 'Hungry Builders at ₹512 cr, lost ₹3 cr',
+          `${res.winner} at ${cr(res.winPrice)}, ${res.winnerProfit < 0 ? 'lost ' + cr(-res.winnerProfit) : 'made ' + cr(res.winnerProfit)}`,
+          res.winner === H && res.winPrice === 512 && res.winnerProfit === -3);
+      }
+    }
+    for (const id in EXPECT[R.key]) if (!seen.has(id)) add(R.title, id, 'path exists', 'missing', false);
+    if (R.key === 'dc') {
+      const site = R.steps[0].options({})[0], low = Math.min(...R.rivals.map(r => r.price));
+      add(R.title, 'Lowest rival / true cost', '₹975 cr / ₹930 cr', cr(low) + ' / ' + cr(R.cost), low === 975 && R.cost === 930 && site.suggested === 960);
+    }
+  }
+  const smart = bestTotal(rounds, true), any = bestTotal(rounds, false);
+  add('All', 'Best total, playing it smart (skip metro, ₹735, site visit + suggested, verify + ₹1,120)', '₹104.3 cr', cr(smart), smart === 104.3);
+  add('All', 'Best total over every path (incl. trusting the tip but still pricing ₹1,120)', '₹104.5 cr', cr(any), any === 104.5);
+  return { rows, pass, fail, smart, any };
+}
+function checkScreen() {
+  $('#topbar').hidden = true;
+  toTop();
+  const c = runCheck();
+  screen.innerHTML = `
+  <section class="card enter">
+    <h2>Check maths</h2>
+    <p class="verdict ${c.fail ? 'neg' : 'pos'}">${c.fail ? '✗ ' + c.fail + ' check(s) failed' : '✓ All ' + c.pass + ' checks passed'}</p>
+    <p class="small">Every path of every tender is played by the same engine the game uses. Checking the solar tender portal is free, so it never changes the maths. Best total with every check done: <b>${cr(c.smart)}</b>.</p>
+    <table class="chk"><thead><tr><th>Tender</th><th>Path</th><th>Expected</th><th>Got</th><th></th></tr></thead>
+    <tbody>${c.rows.map(r => `<tr><td>${r.round}</td><td>${r.path}</td><td>${r.expected}</td><td>${r.got}</td><td class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</td></tr>`).join('')}</tbody></table>
+  </section>
+  <button class="btn primary" id="back">Back to start</button>`;
+  $('#back').onclick = () => { history.replaceState(null, '', location.pathname); startScreen(); };
+  window.__check = c;
+}
+
+$('#checkLink').onclick = e => { e.preventDefault(); history.replaceState(null, '', '#check'); checkScreen(); };
+if (location.hash === '#check') checkScreen(); else startScreen();
+</script>
+</body>
+</html>
